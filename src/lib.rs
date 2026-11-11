@@ -95,7 +95,11 @@ pub async fn serve(app: Router, config: Config) -> Result<(), BoxError> {
 pub async fn serve_many(endpoints: Vec<Endpoint>) -> Result<(), BoxError> {
     validate_url_groups(&endpoints)?;
 
-    let session = Session::builder().authtoken_from_env().connect().await?;
+    let session = Session::builder()
+        .authtoken_from_env()
+        .client_info("ngrok-axum", env!("CARGO_PKG_VERSION"), None::<String>)
+        .connect()
+        .await?;
 
     let mut tasks = Vec::with_capacity(endpoints.len());
     for endpoint in endpoints {
